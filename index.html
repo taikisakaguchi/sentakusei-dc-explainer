@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生涯設計手当とライフプラン手当は「二重表現」か — 選択制DCの給与明細を読み解く</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #4a4a4a;
+    --bg: #f7f5ee;
+    --paper: #fbf9f1;
+    --line: #d8d2bf;
+    --accent: #0f766e;
+    --accent-soft: #d5efec;
+    --warn: #c83a2c;
+    --warn-soft: #f6dcd6;
+    --yellow: #f4d35e;
+    --shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+            "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 28px 96px; }
+
+  .hero { margin-bottom: 56px; }
+  .hero .kicker {
+    display: inline-block;
+    background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 700; letter-spacing: .12em;
+    padding: 6px 12px; border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: 40px; line-height: 1.3; margin: 0 0 14px;
+    letter-spacing: -.01em;
+  }
+  .hero h1 b { color: var(--accent); }
+  .hero p.lede {
+    font-size: 18px; color: var(--ink-2); margin: 0; max-width: 820px;
+  }
+  .tldr {
+    margin-top: 28px; padding: 22px 24px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .tldr h2 { font-size: 13px; letter-spacing: .15em; color: var(--accent); margin: 0 0 10px; }
+  .tldr ol { margin: 0; padding-left: 20px; }
+  .tldr li { margin: 6px 0; }
+
+  section { margin: 64px 0 0; }
+  section > h2 {
+    font-size: 28px; line-height: 1.4; margin: 0 0 6px;
+    border-left: 6px solid var(--accent); padding-left: 12px;
+  }
+  section > h2 .num {
+    color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 10px;
+  }
+  section > p.sub { color: var(--ink-2); margin: 0 0 22px; }
+  section p { margin: 14px 0; }
+
+  figure {
+    margin: 0 0 24px; padding: 12px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  figcaption {
+    font-size: 13px; color: var(--ink-2); margin-top: 10px; text-align: center;
+  }
+  figure.noimg img { display: none; }
+  figure.noimg::before {
+    content: "🖼  図版（AI生成待ち）";
+    display: flex; align-items: center; justify-content: center;
+    height: 200px; border: 2px dashed var(--line); border-radius: 8px;
+    color: var(--ink-2); font-size: 15px;
+    background: repeating-linear-gradient(45deg, #fbf9f1, #fbf9f1 12px, #f2eee1 12px, #f2eee1 24px);
+  }
+
+  .table {
+    width: 100%; border-collapse: collapse; margin: 12px 0 6px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .table th, .table td {
+    text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line);
+    vertical-align: top; font-size: 14.5px;
+  }
+  .table th { background: #e4efec; font-weight: 700; }
+  .table tr:last-child td { border-bottom: 0; }
+  .table .pick { background: var(--accent-soft); }
+  .table .pick td:first-child { font-weight: 700; color: var(--accent); }
+  .table td.bad { color: var(--warn); font-weight: 700; }
+  .table td.num { font-variant-numeric: tabular-nums; }
+
+  pre {
+    margin: 0; padding: 16px 18px;
+    background: #1f2226; color: #e8e6df; border-radius: 10px;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.75;
+    overflow-x: auto;
+  }
+  pre .c { color: #8a8f78; }
+  pre .k { color: #6ec5a8; }
+  pre .s { color: #f4d35e; }
+  pre .n { color: #ec9c8c; }
+  code.inline {
+    font-family: var(--mono); font-size: .92em;
+    background: #e4efec; padding: 1px 6px; border-radius: 4px;
+  }
+
+  .callout {
+    margin: 18px 0;
+    padding: 16px 18px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+  }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .callout p { margin: 0; }
+  .callout strong { color: var(--accent); }
+  .callout.warn strong { color: var(--warn); }
+
+  ul { margin: 14px 0; padding-left: 22px; }
+  li { margin: 5px 0; }
+
+  .src { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+
+  .conclusion {
+    margin-top: 56px; padding: 28px 28px 24px;
+    background: var(--ink); color: #f6f3e8; border-radius: 16px;
+  }
+  .conclusion h2 { color: var(--yellow); border: 0; padding: 0; margin: 0 0 12px; font-size: 24px; }
+  .conclusion ol { margin: 0; padding-left: 20px; }
+  .conclusion li { margin: 8px 0; }
+  .conclusion code.inline { background: #2c2f33; color: #f6f3e8; }
+
+  footer { margin-top: 36px; color: var(--ink-2); font-size: 13px; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 32px 18px 64px; }
+    .hero h1 { font-size: 28px; }
+    section > h2 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">選択制確定拠出年金(DC) 解説</span>
+    <h1>生涯設計手当とライフプラン手当は<b>「二重表現」</b>か<br>— 給与明細から読み解く選択制DCの構造</h1>
+    <p class="lede">「弊社の生涯設計手当は基本給に5万5千円含む」——この備考と、支給欄に別項目で並ぶ「ライフプラン手当」。同じ5.5万円が二か所に出てくる違和感を、実際の3名の給与明細と条文（労基則21条・確定拠出年金法9条・同施行令11条）から検証します。</p>
+    <div class="tldr">
+      <h2>TL;DR</h2>
+      <ol>
+        <li>選択制DCは「給与の一部を切り出して<strong>1つの器</strong>を作り、現金でもらうかDCに積むかを本人が選ぶ」制度。器は本来ひとつで足りる。</li>
+        <li>今回の明細は同じ5.5万を「基本給への内包（備考）」と「別項目ライフプラン手当」の<strong>二か所に計上</strong>しており、二重表現になっている。</li>
+        <li>実際にDCへ拠出されているのは<strong>ライフプラン手当だけ</strong>で、生涯設計手当は使われず眠っている。表示はどちらか一方に統一すべき。</li>
+      </ol>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="num">01</span>選択制DCの基本構造 — 何が「器」なのか</h2>
+    <p class="sub">まず制度の骨格。ここは運用元の説明のとおりで、争点ではありません。</p>
+    <figure>
+      <img src="images/concept-01-01.png" alt="給料の帯を分解して確定拠出年金の器を作り、現金かDC拠出かを本人が選ぶ図">
+      <figcaption>選択制DCの基本構造 — 給与を分解して「選べる器」を1つ作る</figcaption>
+    </figure>
+    <p>選択制企業型DCは、既存の給与の内訳を再編し、その一部を「生涯設計手当」という<strong>枠（器）</strong>として切り出します。従業員はその枠の範囲で、毎月「①DCに拠出する（＝将来へ積立）」か「②現金で受け取る（＝前払退職金）」かを選べます。</p>
+    <div class="callout">
+      <p>DCに拠出した掛金は<strong>事業主掛金</strong>として扱われ、所得税・住民税の対象外、社会保険料の算定対象外になります（その分、標準報酬が下がり将来給付は目減りするという裏面もあります）。掛金の給与控除自体は確定拠出年金法21条の3で認められています。</p>
+    </div>
+    <ul>
+      <li><strong>①DC拠出を選ぶ</strong> → 非課税・社保対象外で将来へ積立</li>
+      <li><strong>②現金で受け取る</strong> → 通常の課税給与・社保算定対象</li>
+      <li>いずれを選んでも<strong>総支給額（額面）は変わらない</strong>のが基本設計</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>今回の論点 — 同じ5.5万が二度出てくる</h2>
+    <p class="sub">Aさん（役員）の支給欄を数式にすると、二重表現がはっきり見えます。</p>
+    <figure>
+      <img src="images/concept-02-01.png" alt="同じ5.5万円が基本給の備考と支給欄の別項目に二か所現れ、天秤で相殺される図">
+      <figcaption>二重表現 — 同じ5.5万が「基本給への内包」と「別項目」の二か所に</figcaption>
+    </figure>
+    <pre><span class="n">総支給額 570,000</span>
+   <span class="k">＝</span> 基本給 570,000
+   <span class="k">＋</span> ライフプラン手当 55,000
+   <span class="k">−</span> 確定拠出年金掛金 55,000
+<span class="c">→ 手当と掛金は同額で相殺され、総支給額は基本給に一致</span></pre>
+    <p>運用元の資料では、①生涯設計手当（5.5万の枠）の中に、②ライフプラン手当（拠出できる原資）がある、と定義されています。定義どおりなら<strong>ライフプラン手当は既に基本給5.5万の中に含まれている</strong>はず。それを支給欄で別項目として加算すると、同じ55,000を「基本給への内包」と「別項目加算」の二か所に計上することになります。</p>
+    <div class="callout warn">
+      <p><strong>ここが二重表現。</strong>相殺（△掛金）で総支給の辻褄は合いますが、同じ5.5万が二か所に現れている構造そのものは残ります。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>二者択一 — AでもBでも成立しない</h2>
+    <p class="sub">「備考の5.5万とライフプラン手当は別物」という前提を受け入れても、次の二択に追い込まれます。</p>
+    <figure>
+      <img src="images/concept-03-01.png" alt="解釈Aと解釈Bの2つの扉がどちらも行き止まりで、拠出限度額のレンガ壁に阻まれる図">
+      <figcaption>二者択一 — どちらの解釈でも現状表示は貴資料の定義と両立しない</figcaption>
+    </figure>
+    <table class="table">
+      <thead><tr><th>解釈</th><th>内容</th><th>帰結</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A</strong>：同一の5.5万枠</td><td>備考の5.5万＝ライフプラン手当と同じもの</td><td>同じ金額を二か所に表示＝<strong>二重表現</strong>。一方は不要</td></tr>
+        <tr class="pick"><td>B：別個の5.5万</td><td>生涯設計手当5.5万＋ライフプラン手当5.5万＝計11万</td><td>拠出限度額<strong>月55,000円</strong>に反し<strong>両立不能</strong>。かつ「原資は枠の中」定義とも矛盾</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <p><strong>拠出限度額の壁。</strong>企業型DCの事業主掛金は「五万五千円」が上限（確定拠出年金法施行令11条）。2つの5.5万枠（計11万）は制度上そもそも作れません。したがって DC枠は実質1つ、生涯設計手当とライフプラン手当は同一枠の別表現と解さざるを得ません。</p>
+    </div>
+    <p class="src">※ 出典: 確定拠出年金法施行令 第11条（拠出限度額 月55,000円）／e-Gov法令検索 https://laws.e-gov.go.jp/law/413CO0000000248</p>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>3名の明細比較 — Cさんの異常</h2>
+    <p class="sub">対象者を並べると、ライフプラン手当は人により変動する一方、ある1名だけ社会保険に異常が見えます。</p>
+    <figure>
+      <img src="images/concept-04-01.png" alt="3名の給与明細カードのうちCさんだけ厚生年金が空欄で警告される図">
+      <figcaption>3名を並べて発見 — Cさんだけ厚生年金・健保が空欄</figcaption>
+    </figure>
+    <table class="table">
+      <thead><tr><th>項目</th><th>Aさん（役員）</th><th>Bさん</th><th>Cさん</th></tr></thead>
+      <tbody>
+        <tr><td>基本給</td><td class="num">570,000</td><td class="num">175,000</td><td class="num">105,436</td></tr>
+        <tr><td>ライフプラン手当＝DC掛金</td><td class="num">55,000</td><td class="num">3,000</td><td class="num">50,000</td></tr>
+        <tr><td>厚生年金</td><td class="num">51,240</td><td class="num">16,470</td><td class="bad">空欄!!</td></tr>
+        <tr><td>総支給額</td><td class="num">570,000</td><td class="num">175,000</td><td class="num">105,436</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <p><strong>Cさん：DC掛金50,000があるのに厚生年金・健康保険が空欄。</strong>企業型DCの加入者は「厚生年金被保険者」であることが要件（確定拠出年金法9条）。加入資格・社会保険適用の実態を要確認です。</p>
+    </div>
+    <p class="src">※ 出典: 確定拠出年金法 第9条（企業型年金加入者＝実施事業所に使用される第一号等厚生年金被保険者）／e-Gov法令検索 https://laws.e-gov.go.jp/law/413AC0000000088</p>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>生涯設計手当は「素通り」している</h2>
+    <p class="sub">通常の選択制DCなら、拠出は生涯設計手当（枠）から出て枠が減ります。ところが今回は——</p>
+    <figure>
+      <img src="images/concept-05-01.png" alt="川の流れで、生涯設計手当は眠ったまま、ライフプラン手当だけがDCの器へ流れる図">
+      <figcaption>実際にDCへ流れるのはライフプラン手当だけ。生涯設計手当は使われず眠っている</figcaption>
+    </figure>
+    <p>明細では、確定拠出年金掛金が<strong>ライフプラン手当</strong>と同額で相殺される一方、<strong>生涯設計手当（基本給内包の5.5万）は減少していません</strong>。つまりDC拠出の原資はライフプラン手当のみで、生涯設計手当は拠出にも減額にも使われていません。</p>
+    <div class="callout">
+      <p>Aさん（役員）に至っては、ライフプラン手当で既に<strong>月55,000＝拠出限度額</strong>に達しており、生涯設計手当を拠出に充てる余地自体がありません。＝生涯設計手当の枠は<strong>機能しておらず、設定する意味が薄い</strong>状態です。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>正しい姿 — どちらか一方に統一する</h2>
+    <p class="sub">実体は一つのはず。表示も一方に寄せれば、二重表現は解消します。</p>
+    <table class="table">
+      <thead><tr><th>案</th><th>支給欄の作り</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr class="pick"><td>案A（内包方式を維持）</td><td>「基本給（生涯設計手当を内包）」＋「確定拠出年金掛金 △（拠出額）」のみ。別項目ライフプラン手当の<strong>加算行は削除</strong></td><td>内訳説明として残す</td></tr>
+        <tr><td>案B（別建て方式）</td><td>「基本給（減額後の新基本給）」＋「生涯設計手当（枠）」を別建て＋「確定拠出年金掛金 △（拠出額）」</td><td>内訳が明示されるため<strong>不要</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <p>どちらでも<strong>実体は一つに定まり、二重表現が解消</strong>します。統一後の各項目の金額は「5.5万が元の基本給を分解したものか／基本給とは別の追加原資か」で決まるため、給与規程・退職金規程・賃金台帳とあわせて確定するのが安全です。</p>
+    </div>
+  </section>
+
+  <div class="conclusion">
+    <h2>結論</h2>
+    <ol>
+      <li>制度の骨格（選択制DC＋前払退職金）は成立しうるが、明細は<strong>同じ5.5万を二重表示</strong>しており冗長。「修正不要」という結論は表示面では留保が必要。</li>
+      <li>実際にDCへ流れるのは<strong>ライフプラン手当のみ</strong>。生涯設計手当は機能しておらず、器は一つに統一すべき。</li>
+      <li>Cさんの<strong>DC掛金 × 厚生年金欠落</strong>（確定拠出年金法9条）は別途要確認。最終確定は<code class="inline">企業型年金規約・給与規程・退職金規程・賃金台帳・拠出記録</code>で。</li>
+    </ol>
+  </div>
+
+  <footer>
+    題材: 選択制企業型DC「生涯設計手当」給与明細レビュー（対象3名 A/B/C・数値は説明用の一例）<br>
+    条文照合（labor-law-mcp）: 労働基準法施行規則21条・労働基準法37条5項/24条・確定拠出年金法9条/21条の3・同施行令11条・最低賃金法4条<br>
+    ※ 本ページは一般的な整理であり、個別の取扱いは当該企業の規約・規程・賃金台帳に基づき確認が必要です。
+  </footer>
+
+</div>
+<script>
+  document.querySelectorAll('figure img').forEach(function (im) {
+    function fail() { var f = im.closest('figure'); if (f) f.classList.add('noimg'); }
+    im.addEventListener('error', fail);
+    if (im.complete && im.naturalWidth === 0) fail();
+  });
+</script>
+</body>
+</html>
